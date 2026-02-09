@@ -106,9 +106,13 @@ export default function BarChart() {
       conference === 'west' ? westernTeams :
       null
 
-    const indices = rawData.labels
+    let indices = rawData.labels
       .map((label, i) => (!filterSet || filterSet.has(label)) ? i : -1)
       .filter((i) => i !== -1)
+
+    if (stat === 'wins') {
+      indices.sort((a, b) => rawData.datasets[0].data[b] - rawData.datasets[0].data[a])
+    }
 
     const colorMap = {
       all: { bg: 'rgba(59, 130, 246, 0.7)', border: 'rgb(59, 130, 246)' },
