@@ -1,6 +1,6 @@
 # Team Stats Frontend
 
-A React dashboard for viewing NBA team statistics. Connects to the [graph_data_api](../graph_data_api) Django backend.
+A React dashboard for viewing NBA team statistics. Connects to the [team_stats_backend](../team_stats_backend) Django backend.
 
 ## Pages
 
@@ -20,7 +20,7 @@ A React dashboard for viewing NBA team statistics. Connects to the [graph_data_a
 ### Prerequisites
 
 - Node.js 20+
-- The Django backend (`graph_data_api`) running on `http://localhost:8000`
+- The Django backend (`team_stats_backend`) running on `http://localhost:8000`
 
 ### Install and Run
 
