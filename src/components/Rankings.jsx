@@ -1,11 +1,33 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import axios from 'axios'
+
+const easternTeams = new Set([
+  'Atlanta Hawks', 'Boston Celtics', 'Brooklyn Nets', 'Charlotte Hornets',
+  'Chicago Bulls', 'Cleveland Cavaliers', 'Detroit Pistons', 'Indiana Pacers',
+  'Miami Heat', 'Milwaukee Bucks', 'New York Knicks', 'Orlando Magic',
+  'Philadelphia 76ers', 'Toronto Raptors', 'Washington Wizards',
+])
+
+const westernTeams = new Set([
+  'Dallas Mavericks', 'Denver Nuggets', 'Golden State Warriors',
+  'Houston Rockets', 'LA Clippers', 'Los Angeles Lakers',
+  'Memphis Grizzlies', 'Minnesota Timberwolves', 'New Orleans Pelicans',
+  'Oklahoma City Thunder', 'Phoenix Suns', 'Portland Trail Blazers',
+  'Sacramento Kings', 'San Antonio Spurs', 'Utah Jazz',
+])
+
+const conferenceFilters = [
+  { key: 'all', label: 'All Teams' },
+  { key: 'east', label: 'Eastern Conference' },
+  { key: 'west', label: 'Western Conference' },
+]
 
 export default function Rankings() {
   const [rankings, setRankings] = useState(null)
   const [logos, setLogos] = useState({})
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+  const [conference, setConference] = useState('all')
 
   useEffect(() => {
     Promise.all([
@@ -44,8 +66,34 @@ export default function Rankings() {
     )
   }
 
+  const filteredRankings = useMemo(() => {
+    if (!rankings) return []
+    const filterSet =
+      conference === 'east' ? easternTeams :
+      conference === 'west' ? westernTeams :
+      null
+    if (!filterSet) return rankings
+    return rankings.filter((entry) => filterSet.has(entry.team))
+  }, [rankings, conference])
+
   return (
-    <div className="overflow-x-auto">
+    <div>
+      <div className="flex gap-2 mb-4">
+        {conferenceFilters.map((f) => (
+          <button
+            key={f.key}
+            onClick={() => setConference(f.key)}
+            className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+              conference === f.key
+                ? 'bg-blue-600 text-white'
+                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+            }`}
+          >
+            {f.label}
+          </button>
+        ))}
+      </div>
+      <div className="overflow-x-auto">
       <table className="w-full text-sm text-left">
         <thead className="text-xs uppercase bg-gray-100 text-gray-600">
           <tr>
@@ -59,7 +107,7 @@ export default function Rankings() {
           </tr>
         </thead>
         <tbody>
-          {rankings.map((entry) => (
+          {filteredRankings.map((entry) => (
             <tr key={entry.team} className="border-b border-gray-200 hover:bg-gray-50">
               <td className="px-4 py-3 font-medium">{entry.rank}</td>
               <td className="px-4 py-3 flex items-center gap-2">
@@ -77,6 +125,7 @@ export default function Rankings() {
           ))}
         </tbody>
       </table>
+      </div>
     </div>
   )
 }
