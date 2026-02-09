@@ -1,5 +1,4 @@
 import { Routes, Route, NavLink } from 'react-router-dom'
-import LineChart from './components/LineChart'
 import BarChart from './components/BarChart'
 import Rankings from './components/Rankings'
 
@@ -11,14 +10,6 @@ function App() {
           <NavLink
             to="/"
             end
-            className={({ isActive }) =>
-              `text-lg font-medium ${isActive ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-600 hover:text-gray-900'}`
-            }
-          >
-            Revenue & Expenses
-          </NavLink>
-          <NavLink
-            to="/nba"
             className={({ isActive }) =>
               `text-lg font-medium ${isActive ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-600 hover:text-gray-900'}`
             }
@@ -39,14 +30,6 @@ function App() {
         <Routes>
           <Route
             path="/"
-            element={
-              <div className="bg-white rounded-lg shadow p-6">
-                <LineChart />
-              </div>
-            }
-          />
-          <Route
-            path="/nba"
             element={
               <div className="bg-white rounded-lg shadow p-6">
                 <BarChart />
