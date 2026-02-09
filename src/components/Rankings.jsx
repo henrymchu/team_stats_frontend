@@ -50,6 +50,16 @@ export default function Rankings() {
       })
   }, [])
 
+  const filteredRankings = useMemo(() => {
+    if (!rankings) return []
+    const filterSet =
+      conference === 'east' ? easternTeams :
+      conference === 'west' ? westernTeams :
+      null
+    if (!filterSet) return rankings
+    return rankings.filter((entry) => filterSet.has(entry.team))
+  }, [rankings, conference])
+
   if (loading) {
     return (
       <div className="flex items-center justify-center p-12">
@@ -65,16 +75,6 @@ export default function Rankings() {
       </div>
     )
   }
-
-  const filteredRankings = useMemo(() => {
-    if (!rankings) return []
-    const filterSet =
-      conference === 'east' ? easternTeams :
-      conference === 'west' ? westernTeams :
-      null
-    if (!filterSet) return rankings
-    return rankings.filter((entry) => filterSet.has(entry.team))
-  }, [rankings, conference])
 
   return (
     <div>
