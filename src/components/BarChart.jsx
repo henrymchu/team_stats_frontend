@@ -44,6 +44,7 @@ const conferenceFilters = [
 const statOptions = [
   { key: 'points', label: 'Points Per Game', endpoint: '/api/chart/bar/points/' },
   { key: 'steals', label: 'Steals Per Game', endpoint: '/api/chart/bar/steals/' },
+  { key: 'rebounds', label: 'Rebounds Per Game', endpoint: '/api/chart/bar/rebounds/' },
 ]
 
 export default function BarChart() {
