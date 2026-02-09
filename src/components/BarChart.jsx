@@ -149,21 +149,17 @@ export default function BarChart() {
 
   return (
     <div>
-      <div className="flex flex-wrap gap-4 mb-4">
-        <div className="flex gap-2">
-          {statOptions.map((s) => (
-            <button
-              key={s.key}
-              onClick={() => setStat(s.key)}
-              className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
-                stat === s.key
-                  ? 'bg-purple-600 text-white'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-              }`}
-            >
-              {s.label}
-            </button>
-          ))}
+      <div className="mb-4 space-y-3">
+        <div>
+          <select
+            value={stat}
+            onChange={(e) => setStat(e.target.value)}
+            className="px-4 py-2 rounded-md text-sm font-medium border border-gray-300 bg-gray-100 text-gray-700 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+          >
+            {statOptions.map((s) => (
+              <option key={s.key} value={s.key}>{s.label}</option>
+            ))}
+          </select>
         </div>
         <div className="flex gap-2">
           {conferenceFilters.map((f) => (
