@@ -22,7 +22,7 @@ function App() {
               `text-lg font-medium ${isActive ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-600 hover:text-gray-900'}`
             }
           >
-            NBA Points Per Game
+            NBA Stats
           </NavLink>
         </div>
       </nav>

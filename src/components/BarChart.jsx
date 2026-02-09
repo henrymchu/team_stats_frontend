@@ -35,45 +35,30 @@ const westernTeams = new Set([
   'Sacramento Kings', 'San Antonio Spurs', 'Utah Jazz',
 ])
 
-const filters = [
+const conferenceFilters = [
   { key: 'all', label: 'All Teams' },
   { key: 'east', label: 'Eastern Conference' },
   { key: 'west', label: 'Western Conference' },
 ]
 
-const chartOptions = {
-  responsive: true,
-  maintainAspectRatio: false,
-  indexAxis: 'y',
-  plugins: {
-    legend: {
-      position: 'top',
-    },
-    title: {
-      display: true,
-      text: 'NBA Teams - Average Points Per Game',
-    },
-  },
-  scales: {
-    x: {
-      beginAtZero: true,
-      title: {
-        display: true,
-        text: 'Points Per Game',
-      },
-    },
-  },
-}
+const statOptions = [
+  { key: 'points', label: 'Points Per Game', endpoint: '/api/chart/bar/points/' },
+  { key: 'steals', label: 'Steals Per Game', endpoint: '/api/chart/bar/steals/' },
+]
 
 export default function BarChart() {
   const [rawData, setRawData] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [conference, setConference] = useState('all')
+  const [stat, setStat] = useState('points')
 
   useEffect(() => {
+    setLoading(true)
+    setError(null)
+    const endpoint = statOptions.find((s) => s.key === stat).endpoint
     axios
-      .get('/api/chart/bar/')
+      .get(endpoint)
       .then((response) => {
         setRawData(response.data)
       })
@@ -83,7 +68,33 @@ export default function BarChart() {
       .finally(() => {
         setLoading(false)
       })
-  }, [])
+  }, [stat])
+
+  const currentStat = statOptions.find((s) => s.key === stat)
+
+  const chartOptions = useMemo(() => ({
+    responsive: true,
+    maintainAspectRatio: false,
+    indexAxis: 'y',
+    plugins: {
+      legend: {
+        position: 'top',
+      },
+      title: {
+        display: true,
+        text: `NBA Teams - ${currentStat.label}`,
+      },
+    },
+    scales: {
+      x: {
+        beginAtZero: true,
+        title: {
+          display: true,
+          text: currentStat.label,
+        },
+      },
+    },
+  }), [currentStat])
 
   const chartData = useMemo(() => {
     if (!rawData) return null
@@ -138,20 +149,37 @@ export default function BarChart() {
 
   return (
     <div>
-      <div className="flex gap-2 mb-4">
-        {filters.map((f) => (
-          <button
-            key={f.key}
-            onClick={() => setConference(f.key)}
-            className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
-              conference === f.key
-                ? 'bg-blue-600 text-white'
-                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-            }`}
-          >
-            {f.label}
-          </button>
-        ))}
+      <div className="flex flex-wrap gap-4 mb-4">
+        <div className="flex gap-2">
+          {statOptions.map((s) => (
+            <button
+              key={s.key}
+              onClick={() => setStat(s.key)}
+              className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+                stat === s.key
+                  ? 'bg-purple-600 text-white'
+                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+              }`}
+            >
+              {s.label}
+            </button>
+          ))}
+        </div>
+        <div className="flex gap-2">
+          {conferenceFilters.map((f) => (
+            <button
+              key={f.key}
+              onClick={() => setConference(f.key)}
+              className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+                conference === f.key
+                  ? 'bg-blue-600 text-white'
+                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+              }`}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
       </div>
       <div style={{ height: `${chartHeight}px` }}>
         <Bar options={chartOptions} data={chartData} />
