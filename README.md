@@ -1,16 +1,50 @@
-# React + Vite
+# Team Stats Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A React dashboard for viewing NBA team statistics. Connects to the [graph_data_api](../graph_data_api) Django backend.
 
-Currently, two official plugins are available:
+## Pages
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- **NBA Stats** (`/`) — Horizontal bar charts for points, steals, rebounds, and wins per team. Filterable by conference (All / Eastern / Western). Team logos displayed alongside names.
+- **Team Rankings** (`/rankings`) — Ranked table of all 30 NBA teams by composite score, with wins, PPG, SPG, and RPG. Filterable by conference with alternating row colors.
 
-## React Compiler
+## Tech Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- React 19 + Vite
+- Chart.js via react-chartjs-2
+- Tailwind CSS v4
+- Axios for API calls
+- React Router for client-side routing
 
-## Expanding the ESLint configuration
+## Getting Started
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+### Prerequisites
+
+- Node.js 20+
+- The Django backend (`graph_data_api`) running on `http://localhost:8000`
+
+### Install and Run
+
+```bash
+npm install
+npm run dev
+```
+
+The app will be available at `http://localhost:5173`. The Vite dev server proxies `/api` requests to the Django backend.
+
+### Build for Production
+
+```bash
+npm run build
+npm run preview
+```
+
+## API Endpoints Used
+
+| Endpoint | Description |
+|---|---|
+| `GET /api/chart/bar/points/` | Average points per game by team |
+| `GET /api/chart/bar/steals/` | Steals per game by team |
+| `GET /api/chart/bar/rebounds/` | Rebounds per game by team |
+| `GET /api/chart/bar/wins/` | Total wins by team |
+| `GET /api/teams/logos/` | Team logos (base64 SVGs) |
+| `GET /api/teams/rankings/` | Overall team rankings with composite score |
