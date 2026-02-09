@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
 import { Bar } from 'react-chartjs-2'
 import {
   Chart as ChartJS,
@@ -48,12 +48,42 @@ const statOptions = [
   { key: 'wins', label: 'Total Wins', endpoint: '/api/chart/bar/wins/' },
 ]
 
+const LOGO_SIZE = 20
+
+function loadImage(src) {
+  return new Promise((resolve) => {
+    const img = new Image()
+    img.onload = () => resolve(img)
+    img.onerror = () => resolve(null)
+    img.src = src
+  })
+}
+
 export default function BarChart() {
   const [rawData, setRawData] = useState(null)
+  const [logos, setLogos] = useState({})
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [conference, setConference] = useState('all')
   const [stat, setStat] = useState('points')
+  const logosRef = useRef({})
+
+  useEffect(() => {
+    axios
+      .get('/api/teams/logos/')
+      .then(async (response) => {
+        const imageMap = {}
+        await Promise.all(
+          response.data.teams.map(async (team) => {
+            const img = await loadImage(team.logo)
+            if (img) imageMap[team.name] = img
+          })
+        )
+        setLogos(imageMap)
+        logosRef.current = imageMap
+      })
+      .catch(() => {})
+  }, [])
 
   useEffect(() => {
     setLoading(true)
@@ -74,10 +104,35 @@ export default function BarChart() {
 
   const currentStat = statOptions.find((s) => s.key === stat)
 
+  const logoPlugin = useMemo(() => ({
+    id: 'logoPlugin',
+    afterDraw(chart) {
+      const logoMap = logosRef.current
+      if (!logoMap || Object.keys(logoMap).length === 0) return
+
+      const { ctx } = chart
+      const yAxis = chart.scales.y
+      const labels = chart.data.labels
+
+      labels.forEach((label, i) => {
+        const img = logoMap[label]
+        if (!img) return
+        const y = yAxis.getPixelForTick(i)
+        const x = yAxis.left - LOGO_SIZE - 4
+        ctx.drawImage(img, x, y - LOGO_SIZE / 2, LOGO_SIZE, LOGO_SIZE)
+      })
+    },
+  }), [])
+
   const chartOptions = useMemo(() => ({
     responsive: true,
     maintainAspectRatio: false,
     indexAxis: 'y',
+    layout: {
+      padding: {
+        left: LOGO_SIZE + 8,
+      },
+    },
     plugins: {
       legend: {
         position: 'top',
@@ -184,7 +239,7 @@ export default function BarChart() {
         </div>
       </div>
       <div style={{ height: `${chartHeight}px` }}>
-        <Bar options={chartOptions} data={chartData} />
+        <Bar options={chartOptions} data={chartData} plugins={[logoPlugin]} />
       </div>
     </div>
   )
